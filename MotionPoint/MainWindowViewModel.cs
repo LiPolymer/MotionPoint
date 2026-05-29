@@ -21,8 +21,15 @@ public partial class MainWindowViewModel: ObservableObject {
     }
     
     void Heartbeat() {
-        if (VideoProgress != _mainWindow.Player.Position) {
+        if (!_mainWindow.IsUserSeeking
+            && VideoProgress != _mainWindow.Player.Position) {
             VideoProgress = _mainWindow.Player.Position;
+        }
+        if (_mainWindow.Player.NaturalDuration.HasTimeSpan) {
+            var duration = _mainWindow.Player.NaturalDuration.TimeSpan;
+            if (VideoDuration != duration) {
+                VideoDuration = duration;
+            }
         }
     }
 
@@ -43,4 +50,21 @@ public partial class MainWindowViewModel: ObservableObject {
     
     [ObservableProperty] 
     string _notificationCentral = "VIDEO NOT LOADED";
+
+    [ObservableProperty]
+    TimeSpan _videoDuration = TimeSpan.Zero;
+
+    [ObservableProperty]
+    double _videoProgressMilliseconds;
+
+    [ObservableProperty]
+    double _videoDurationMilliseconds;
+
+    partial void OnVideoProgressChanged(TimeSpan value) {
+        VideoProgressMilliseconds = value.TotalMilliseconds;
+    }
+
+    partial void OnVideoDurationChanged(TimeSpan value) {
+        VideoDurationMilliseconds = value.TotalMilliseconds;
+    }
 }
